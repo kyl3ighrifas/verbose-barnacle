@@ -1,0 +1,185 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .root { font-family: 'DM Sans', sans-serif; padding: 2rem 1.5rem 2.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+  .top-row { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 560px; }
+  .date-pill { font-size: 12px; color: #378ADD; letter-spacing: 0.08em; text-transform: uppercase; }
+  .gem-badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: #E6F1FB; border: 0.5px solid #85B7EB; color: #185FA5; letter-spacing: 0.06em; text-transform: uppercase; }
+  .player-card { width: 100%; max-width: 560px; background: var(--color-background-primary); border: 0.5px solid #85B7EB; border-radius: var(--border-radius-lg); overflow: hidden; }
+  .album-art { width: 100%; height: 160px; display: flex; align-items: center; justify-content: center; background: #E6F1FB; }
+  .vinyl { width: 110px; height: 110px; border-radius: 50%; border: 0.5px solid #85B7EB; background: #B5D4F4; display: flex; align-items: center; justify-content: center; position: relative; }
+  .vinyl-inner { width: 30px; height: 30px; border-radius: 50%; background: #E6F1FB; border: 0.5px solid #378ADD; }
+  .vinyl-ring { position: absolute; border-radius: 50%; border: 0.5px solid #85B7EB; }
+  .spin { animation: spin 5s linear infinite; animation-play-state: paused; }
+  .spinning { animation-play-state: running; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .song-info { padding: 1.25rem; border-top: 0.5px solid #85B7EB; }
+  .song-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: #042C53; line-height: 1.2; margin-bottom: 4px; }
+  .song-artist { font-size: 15px; color: #185FA5; margin-bottom: 10px; font-weight: 400; }
+  .tags-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 20px; border: 0.5px solid #85B7EB; color: #185FA5; text-transform: uppercase; letter-spacing: 0.05em; background: #E6F1FB; }
+  .why-text { font-size: 14px; color: #378ADD; line-height: 1.6; font-style: italic; border-top: 0.5px solid #85B7EB; padding-top: 0.75rem; }
+  .controls { display: flex; gap: 10px; padding: 0.75rem 1.25rem 1.25rem; align-items: center; }
+  .play-btn { width: 42px; height: 42px; border-radius: 50%; border: 0.5px solid #378ADD; background: #E6F1FB; color: #185FA5; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
+  .play-btn:hover { background: #B5D4F4; }
+  .listen-link { flex: 1; padding: 10px 14px; border-radius: var(--border-radius-md); border: 0.5px solid #378ADD; background: #E6F1FB; color: #185FA5; font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; text-align: center; text-decoration: none; display: block; transition: background 0.15s; }
+  .listen-link:hover { background: #B5D4F4; }
+  .mood-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 560px; }
+  .mood-btn { padding: 5px 14px; border-radius: 20px; border: 0.5px solid #85B7EB; background: transparent; color: #378ADD; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.15s; }
+  .mood-btn:hover { background: #E6F1FB; color: #185FA5; border-color: #378ADD; }
+  .mood-btn.active { background: #185FA5; color: #E6F1FB; border-color: #185FA5; }
+  .action-row { display: flex; gap: 10px; width: 100%; max-width: 560px; }
+  .action-btn { flex: 1; padding: 10px; border-radius: var(--border-radius-md); border: 0.5px solid #378ADD; background: #E6F1FB; color: #185FA5; font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; transition: background 0.15s; font-weight: 500; }
+  .action-btn:hover { background: #B5D4F4; }
+  .action-btn:active { transform: scale(0.98); }
+</style>
+
+<div class="root">
+  <div class="top-row">
+    <span class="date-pill" id="dateLabel"></span>
+    <span class="gem-badge">Hidden gem</span>
+  </div>
+  <div class="player-card">
+    <div class="album-art">
+      <div class="vinyl spin" id="vinyl">
+        <div class="vinyl-ring" style="width:90px;height:90px;"></div>
+        <div class="vinyl-ring" style="width:68px;height:68px;"></div>
+        <div class="vinyl-ring" style="width:46px;height:46px;"></div>
+        <div class="vinyl-inner"></div>
+      </div>
+    </div>
+    <div class="song-info">
+      <div id="songTitle" class="song-title"></div>
+      <div id="songArtist" class="song-artist"></div>
+      <div class="tags-row">
+        <span class="tag" id="songGenre"></span>
+        <span class="tag" id="songMood"></span>
+      </div>
+      <div class="why-text" id="songWhy"></div>
+    </div>
+    <div class="controls">
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6V2z" fill="currentColor"/></svg>
+      </button>
+      <a id="ytLink" href="#" class="listen-link" target="_blank">YouTube</a>
+      <a id="spLink" href="#" class="listen-link" target="_blank">Spotify</a>
+    </div>
+  </div>
+  <div class="mood-row">
+    <button class="mood-btn active" onclick="setMood('any',this)">Any mood</button>
+    <button class="mood-btn" onclick="setMood('melancholic',this)">Melancholic</button>
+    <button class="mood-btn" onclick="setMood('uplifting',this)">Uplifting</button>
+    <button class="mood-btn" onclick="setMood('dreamy',this)">Dreamy</button>
+    <button class="mood-btn" onclick="setMood('energetic',this)">Energetic</button>
+    <button class="mood-btn" onclick="setMood('late night',this)">Late night</button>
+  </div>
+  <div class="action-row">
+    <button class="action-btn" onclick="showNext()">New song</button>
+    <button class="action-btn" onclick="askMore()">Tell me more ↗</button>
+  </div>
+</div>
+
+<script>
+const SONGS = [
+  {t:"Motion Picture Soundtrack",a:"Radiohead",y:2000,g:"indie",m:"melancholic",w:"A hauntingly sparse closer from Kid A that feels like drifting into sleep."},
+  {t:"Such Great Heights",a:"The Postal Service",y:2003,g:"indie pop",m:"uplifting",w:"Warm electronic beats wrapped around an achingly sincere love letter."},
+  {t:"Lua",a:"Bright Eyes",y:2005,g:"folk",m:"melancholic",w:"Conor Oberst at his most devastatingly honest — a quiet 3am confession."},
+  {t:"Float On",a:"Modest Mouse",y:2004,g:"indie rock",m:"uplifting",w:"Perpetually optimistic despite everything, with a guitar riff that won't quit."},
+  {t:"Blue Ridge Mountains",a:"Fleet Foxes",y:2008,g:"folk",m:"dreamy",w:"Lush harmonies that feel like standing inside a painting of the Pacific Northwest."},
+  {t:"Dog Days Are Over",a:"Florence + The Machine",y:2008,g:"indie pop",m:"uplifting",w:"Explosive and cathartic — Florence's voice alone could fill a cathedral."},
+  {t:"Casimir Pulaski Day",a:"Sufjan Stevens",y:2005,g:"folk",m:"melancholic",w:"Quietly devastating storytelling over delicate acoustic guitar and horns."},
+  {t:"Flightless Bird",a:"Iron & Wine",y:2007,g:"folk",m:"dreamy",w:"Gossamer-thin and aching — Sam Beam's whisper of a voice over fingerpicked guitar."},
+  {t:"Holocene",a:"Bon Iver",y:2011,g:"indie folk",m:"melancholic",w:"A hymn to smallness — Justin Vernon makes you feel the vastness of the world."},
+  {t:"White Winter Hymnal",a:"Fleet Foxes",y:2008,g:"folk",m:"dreamy",w:"Round-and-round vocal harmonies that sound ancient and completely fresh."},
+  {t:"Skinny Love",a:"Bon Iver",y:2007,g:"indie folk",m:"melancholic",w:"Raw and fractured, recorded alone in a Wisconsin cabin — it shows beautifully."},
+  {t:"The District Sleeps Alone Tonight",a:"The Postal Service",y:2003,g:"indie pop",m:"late night",w:"Lonely synths and drum machines narrating urban disconnection perfectly."},
+  {t:"Re: Stacks",a:"Bon Iver",y:2007,g:"indie folk",m:"dreamy",w:"A slow dissolve of a song — fingerpicking and confession bleeding into each other."},
+  {t:"Naked as We Came",a:"Iron & Wine",y:2004,g:"folk",m:"melancholic",w:"Two minutes of devastating tenderness about love and mortality."},
+  {t:"Breathe (2 AM)",a:"Anna Nalick",y:2005,g:"indie pop",m:"late night",w:"Piercingly honest late-night songwriting that never got its due on mainstream radio."},
+  {t:"Elephant Gun",a:"Beirut",y:2006,g:"indie",m:"uplifting",w:"Ukuleles and Balkan brass make this one of the most joyful indie songs ever recorded."},
+  {t:"Nantes",a:"Beirut",y:2007,g:"indie",m:"melancholic",w:"Zach Condon's trumpet-laced elegy carries the weight of entire cities."},
+  {t:"Portions for Foxes",a:"Rilo Kiley",y:2004,g:"indie rock",m:"energetic",w:"Jenny Lewis burns the room down — sharp, knowing, and impossible to ignore."},
+  {t:"The Trapeze Swinger",a:"Iron & Wine",y:2004,g:"folk",m:"dreamy",w:"Nine minutes of poetic storytelling that earns every single second."},
+  {t:"In the Aeroplane Over the Sea",a:"Neutral Milk Hotel",y:1998,g:"indie folk",m:"dreamy",w:"Strange and transcendent — a cult classic that sounds like nothing else on earth."},
+  {t:"Two-Headed Boy",a:"Neutral Milk Hotel",y:1998,g:"indie folk",m:"melancholic",w:"Jeff Mangum's voice cracks with emotion over an acoustic guitar and nothing else."},
+  {t:"Cemeteries of London",a:"Coldplay",y:2008,g:"indie rock",m:"late night",w:"Viva la Vida's darkest corner — gothic and cinematic and deeply underrated."},
+  {t:"First Day of My Life",a:"Bright Eyes",y:2005,g:"folk",m:"uplifting",w:"Disarmingly simple love song that sounds like a warm blanket on a cold day."},
+  {t:"The Night Will Always Win",a:"Manchester Orchestra",y:2014,g:"indie rock",m:"late night",w:"Quietly enormous — Andy Hull's voice swells into something genuinely moving."},
+  {t:"Lover of the Light",a:"Mumford & Sons",y:2012,g:"folk rock",m:"uplifting",w:"A deep cut that eclipses the singles — banjo, strings, and pure release."},
+  {t:"Poison & Wine",a:"The Civil Wars",y:2011,g:"folk",m:"melancholic",w:"Joy Williams and John Paul White's voices intertwine in devastating harmony."},
+  {t:"From the Morning",a:"Nick Drake",y:1972,g:"folk",m:"dreamy",w:"Nick Drake's final recorded song — radiant, peaceful, and achingly beautiful."},
+  {t:"River Man",a:"Nick Drake",y:1969,g:"folk",m:"dreamy",w:"Orchestral folk that sounds like it was recorded at the bottom of a quiet lake."},
+  {t:"Smother",a:"Daughter",y:2013,g:"indie folk",m:"melancholic",w:"Elena Tonra's voice floats over glacial guitars in this quietly heartbreaking song."},
+  {t:"Youth",a:"Daughter",y:2013,g:"indie folk",m:"late night",w:"Builds from whisper to catharsis — one of the decade's most underheard songs."},
+  {t:"Stubborn Love",a:"The Lumineers",y:2012,g:"folk rock",m:"uplifting",w:"The album opener that should have been the hit — raw and communal and alive."},
+  {t:"Dead Hearts",a:"Stars",y:2010,g:"indie pop",m:"melancholic",w:"Bittersweet Canadian indie pop with a chorus that lingers for days."},
+  {t:"Your Ex-Lover is Dead",a:"Stars",y:2005,g:"indie pop",m:"melancholic",w:"Operatic opening, then a gut-punch — one of indie pop's great breakup songs."},
+  {t:"Transatlanticism",a:"Death Cab for Cutie",y:2003,g:"indie rock",m:"late night",w:"Eight minutes of longing and distance that builds to a cathartic, repeating peak."},
+  {t:"Soul Meets Body",a:"Death Cab for Cutie",y:2005,g:"indie rock",m:"uplifting",w:"A gentle, earnest meditation on love and mortality with an irresistible melody."},
+  {t:"Fake Empire",a:"The National",y:2007,g:"indie rock",m:"late night",w:"Piano, baritone, and a slow-burning political lament that never raises its voice."},
+  {t:"Bloodbuzz Ohio",a:"The National",y:2010,g:"indie rock",m:"energetic",w:"Propulsive and hymn-like — Matt Berninger's rumble anchoring something enormous."},
+  {t:"Laughter Lines",a:"Bastille",y:2013,g:"indie pop",m:"melancholic",w:"A deep cut from Bad Blood that's far more affecting than anything they charted with."},
+  {t:"Broad-Shouldered Beasts",a:"Mumford & Sons",y:2015,g:"folk rock",m:"energetic",w:"Wilder Mind's hidden weapon — electric and propulsive and vastly underplayed."},
+  {t:"Arabella",a:"Arctic Monkeys",y:2013,g:"indie rock",m:"energetic",w:"Hazy, cinematic riff-rock from AM's finest album — criminally overlooked as a single."},
+];
+
+let currentMood = 'any';
+let currentIdx = 0;
+let currentSong = null;
+
+const now = new Date();
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+document.getElementById('dateLabel').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+
+function filtered() {
+  return currentMood === 'any' ? SONGS : SONGS.filter(s => s.m === currentMood);
+}
+
+function show(s) {
+  currentSong = s;
+  document.getElementById('vinyl').classList.remove('spinning');
+  document.getElementById('playBtn').innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6V2z" fill="currentColor"/></svg>';
+  document.getElementById('songTitle').textContent = s.t;
+  document.getElementById('songArtist').textContent = s.a + '  ·  ' + s.y;
+  document.getElementById('songGenre').textContent = s.g;
+  document.getElementById('songMood').textContent = s.m;
+  document.getElementById('songWhy').textContent = s.w;
+  document.getElementById('ytLink').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(s.a + ' ' + s.t);
+  document.getElementById('spLink').href = 'https://open.spotify.com/search/' + encodeURIComponent(s.a + ' ' + s.t);
+}
+
+function showNext() {
+  const list = filtered();
+  if (!list.length) return;
+  currentIdx = (currentIdx + 1) % list.length;
+  show(list[currentIdx]);
+}
+
+function setMood(mood, btn) {
+  currentMood = mood;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentIdx = 0;
+  const list = filtered();
+  if (list.length) show(list[0]);
+}
+
+function togglePlay() {
+  const vinyl = document.getElementById('vinyl');
+  const btn = document.getElementById('playBtn');
+  const playing = vinyl.classList.toggle('spinning');
+  btn.innerHTML = playing
+    ? '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="2" width="4" height="12" fill="currentColor"/><rect x="9" y="2" width="4" height="12" fill="currentColor"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6V2z" fill="currentColor"/></svg>';
+}
+
+function askMore() {
+  if (!currentSong) return;
+  sendPrompt('Tell me more about "' + currentSong.t + '" by ' + currentSong.a + ' — the story behind it, what makes it special, and similar artists I might enjoy.');
+}
+
+const seed = now.getDay() + now.getDate() * 7;
+show(SONGS[seed % SONGS.length]);
+</script>
